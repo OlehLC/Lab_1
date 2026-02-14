@@ -4,7 +4,6 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 import models, database
 
-# Створення таблиць при запуску
 models.Base.metadata.create_all(bind=database.engine)
 
 app = FastAPI(
@@ -15,7 +14,6 @@ app = FastAPI(
 
 templates = Jinja2Templates(directory="templates")
 
-# Функція перевірки ролі користувача в базі даних
 def verify_admin_rights(username: str, db: Session):
     user = db.query(models.User).filter(models.User.username == username).first()
 
@@ -38,7 +36,6 @@ def verify_admin_rights(username: str, db: Session):
 @app.get("/", response_class=HTMLResponse, tags=["Клієнтська частина"])
 def list_exchange_rates(request: Request, db: Session = Depends(database.get_db)):
     rates = db.query(models.ExchangeRate).all()
-    # Отримуємо список юзерів, щоб викладач бачив їх на сторінці
     users = db.query(models.User).all()
     return templates.TemplateResponse("exchange.html", {
         "request": request,
@@ -51,7 +48,7 @@ def create_rate(
         currency_code: str = Form(...),
         buy: float = Form(...),
         sell: float = Form(...),
-        username: str = Form(...), # Тепер вводимо ім'я користувача
+        username: str = Form(...),
         db: Session = Depends(database.get_db)
 ):
     verify_admin_rights(username, db)
