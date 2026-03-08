@@ -8,6 +8,7 @@ class ExchangeRate(Base):
     currency_code = Column(String(10), index=True)
     buy_rate = Column(Float)
     sell_rate = Column(Float)
+    # PostgreSQL підтримує роботу з часовими поясами
     last_updated = Column(DateTime, default=datetime.datetime.utcnow)
 
 class User(Base):
