@@ -1,0 +1,9 @@
+<div class="user-selector">
+    <label><strong>Дія від імені:</strong></label>
+    <select id="global_user" onchange="updateUI(this)">
+        <option value="">Оберіть користувача...</option>
+        {% for user in users %}
+        <option value="{{ user.username }}" data-role="{{ user.role }}">{{ user.username }}</option>
+        {% endfor %}
+    </select>
+</div>

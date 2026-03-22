@@ -1,117 +1,36 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-    <meta charset="UTF-8">
-    <title>Обмін Валют - Редагування</title>
-    <style>
-        body { font-family: sans-serif; padding: 20px; background: #f4f7f6; }
-        .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
-        th { background: #007bff; color: white; }
-        .admin-section { background: #e9ecef; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
-        input[type="number"], select { padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
-        .btn { padding: 6px 12px; cursor: pointer; border: none; border-radius: 4px; color: white; }
-        .btn-update { background: #28a745; }
-        .btn-delete { background: #dc3545; }
-        .user-selector { margin-bottom: 15px; padding: 10px; border: 1px solid #007bff; border-radius: 5px; }
+{% extends "base.html" %}
 
-        .hidden-element { display: none !important; }
-    </style>
-</head>
-<body>
-<div class="container">
-    <h1>💱 Керування курсами валют</h1>
-    <div class="admin-section js-admin-element hidden-element" style="background: #d1ecf1; color: #0c5460; border-color: #bee5eb;">
-        <h3>📊 Статистика PostgreSQL (via Psycopg2)</h3>
-        <p><strong>Версія серверу:</strong> {{ stats.version }}</p>
-        <p><strong>Усього валютних курсів у базі:</strong> {{ stats.count }}</p>
-    </div>
-    <div class="user-selector">
-        <label for="global_user"><strong>Виконати дію як:</strong></label>
-        <select id="global_user" onchange="updateUI(this)">
-            <option value="" data-role="none">Оберіть користувача...</option>
-            {% for user in users %}
-            <option value="{{ user.username }}" data-role="{{ user.role }}">{{ user.username }} ({{ user.role }})</option>
-            {% endfor %}
-        </select>
-    </div>
+{% block title %}Керування курсами{% endblock %}
 
-    <div class="admin-section js-admin-element hidden-element">
-        <h3>➕ Додати новий курс</h3>
-        <form action="/rates/" method="post" style="display: flex; gap: 10px;">
-            <input type="text" name="currency_code" placeholder="Валюта (USD, USDT)" required style="width: 150px;">
-            <input type="number" step="0.0001" name="buy" placeholder="Купівля" required>
-            <input type="number" step="0.0001" name="sell" placeholder="Продаж" required>
-            <input type="hidden" name="username" class="user-input-hidden">
-            <button type="submit" class="btn btn-update">Зберегти</button>
-        </form>
-    </div>
+{% block content %}
+<h1>💱 Система обміну валют</h1>
 
-    <table>
-        <thead>
-        <tr>
-            <th>Код</th>
-            <th>Купівля</th>
-            <th>Продаж</th>
-            <th class="js-admin-element hidden-element">Дії</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% for rate in rates %}
-        <tr>
-            <td><strong>{{ rate.currency_code }}</strong></td>
-            <td>
-                <div class="js-admin-element hidden-element">
-                    <form action="/rates/update/{{ rate.id }}" method="post" style="display: flex; gap: 5px;">
-                        <input type="number" step="0.0001" name="buy" value="{{ rate.buy_rate }}">
-                        <input type="number" step="0.0001" name="sell" value="{{ rate.sell_rate }}">
-                        <input type="hidden" name="username" class="user-input-hidden">
-                        <button type="submit" class="btn btn-update">Оновити</button>
-                    </form>
-                </div>
-                <div class="js-user-element">
-                    {{ rate.buy_rate }}
-                </div>
-            </td>
-            <td>
-                <div class="js-user-element">
-                    {{ rate.sell_rate }}
-                </div>
-            </td>
-            <td class="js-admin-element hidden-element">
-                <form action="/rates/delete/{{ rate.id }}" method="post">
-                    <input type="hidden" name="username" class="user-input-hidden">
-                    <button type="submit" class="btn btn-delete" onclick="return confirm('Ви впевнені?')">❌ Видалити</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+{% include "includes/_stats.html" %}
+{% include "includes/_user_selector.html" %}
+
+<div class="admin-section js-admin-element hidden-element">
+    <h3>➕ Додати новий курс</h3>
+    <form action="/rates/" method="post">
+        <input type="text" name="currency_code" placeholder="Код (напр. BTC)" required>
+        <input type="number" step="0.01" name="buy" placeholder="Купівля" required>
+        <input type="number" step="0.01" name="sell" placeholder="Продаж" required>
+        <input type="hidden" name="username" class="user-input-hidden">
+        <button type="submit" class="btn btn-update">Додати</button>
+    </form>
 </div>
 
-<script>
-    function updateUI(selectElement) {
-        const selectedOption = selectElement.options[selectElement.selectedIndex];
-        const username = selectedOption.value;
-        const role = selectedOption.getAttribute('data-role');
-
-        document.querySelectorAll('.user-input-hidden').forEach(input => {
-            input.value = username;
-        });
-
-        const adminElements = document.querySelectorAll('.js-admin-element');
-        const userElements = document.querySelectorAll('.js-user-element');
-
-        if (role === 'admin') {
-            adminElements.forEach(el => el.classList.remove('hidden-element'));
-            userElements.forEach(el => el.classList.add('hidden-element'));
-        } else {
-            adminElements.forEach(el => el.classList.add('hidden-element'));
-            userElements.forEach(el => el.classList.remove('hidden-element'));
-        }
-    }
-</script>
-</body>
-</html>
+<table>
+    <thead>
+    <tr>
+        <th>Код</th>
+        <th>Купівля</th>
+        <th>Продаж</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for rate in rates %}
+    {% include "includes/_rate_row.html" %}
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

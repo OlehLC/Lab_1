@@ -1,0 +1,23 @@
+<tr>
+    <td><strong>{{ rate.currency_code }}</strong></td>
+    <td>
+        <div class="js-admin-element hidden-element">
+            <form action="/rates/update/{{ rate._id|string }}" method="post" style="display: inline;">
+                <input type="number" step="0.01" name="buy" value="{{ rate.buy_rate }}" style="width: 80px;">
+                <input type="number" step="0.01" name="sell" value="{{ rate.sell_rate }}" style="width: 80px;">
+                <input type="hidden" name="username" class="user-input-hidden">
+                <button type="submit" class="btn btn-update">OK</button>
+            </form>
+        </div>
+        <span class="js-user-element">{{ rate.buy_rate }}</span>
+    </td>
+    <td>
+        <span class="js-user-element">{{ rate.sell_rate }}</span>
+    </td>
+    <td>
+        <form action="/rates/delete/{{ rate._id|string }}" method="post" class="js-admin-element hidden-element">
+            <input type="hidden" name="username" class="user-input-hidden">
+            <button type="submit" class="btn btn-delete">Видалити</button>
+        </form>
+    </td>
+</tr>

@@ -1,29 +1,25 @@
-from database import SessionLocal, engine
-import models
-
-models.Base.metadata.create_all(bind=engine)
+from database import rates_collection, users_collection
 
 def seed_data():
-    db = SessionLocal()
-    try:
-        admin_user = models.User(username="oleg_admin", role="admin")
-        guest_user = models.User(username="user_guest", role="user")
-        db.add_all([admin_user, guest_user])
+    # Очищення старих даних (за бажанням)
+    rates_collection.delete_many({})
+    users_collection.delete_many({})
 
-        rates = [
-            models.ExchangeRate(currency_code="USD", buy_rate=41.20, sell_rate=41.85),
-            models.ExchangeRate(currency_code="EUR", buy_rate=44.50, sell_rate=45.30),
-            models.ExchangeRate(currency_code="USDT", buy_rate=41.45, sell_rate=41.60)
-        ]
-        db.add_all(rates)
+    # Тестові курси валют
+    rates = [
+        {"currency_code": "USD", "buy_rate": 41.2, "sell_rate": 41.8},
+        {"currency_code": "EUR", "buy_rate": 44.5, "sell_rate": 45.2},
+        {"currency_code": "USDT", "buy_rate": 41.0, "sell_rate": 41.5}
+    ]
+    rates_collection.insert_many(rates)
 
-        db.commit()
-        print("PostgreSQL успішно заповнено тестовими даними!")
-    except Exception as e:
-        print(f"Помилка: {e}")
-        db.rollback()
-    finally:
-        db.close()
+    # Тестові користувачі
+    users = [
+        {"username": "admin", "role": "admin"},
+        {"username": "user1", "role": "user"}
+    ]
+    users_collection.insert_many(users)
+    print("MongoDB успішно заповнена даними!")
 
 if __name__ == "__main__":
     seed_data()
