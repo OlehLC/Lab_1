@@ -1,0 +1,18 @@
+{% extends 'currency_monitor/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-lg text-center">
+            <div class="card-header bg-white py-3"><h3 class="mb-0">{{ currency.code }}</h3></div>
+            <div class="card-body py-5">
+                <h1 class="display-1 text-primary">{{ currency.symbol }}</h1>
+                <p class="lead">{{ currency.name }}</p>
+                <h2 class="fw-bold">{{ currency.rate }} UAH</h2>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'currency_list' %}" class="btn btn-link">Повернутися назад</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
